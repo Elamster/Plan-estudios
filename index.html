@@ -127,7 +127,7 @@ function limpiar(datos){
   const ids=new Set(datos.map(m=>String(m.id))), v=a=>(a||[]).map(String).filter(id=>ids.has(id));
   return datos.map(m=>({id:String(m.id),nombre:String(m.nombre),anio:Number(m.anio)||0,
     estado:['regular','aprobada'].includes(m.estado)?m.estado:'pendiente',elegida:String(m.elegida||''),
-    corr:v(m.corr),fuertes:v(m.fuertes),nota:String(m.nota||'')}));
+    calif:String(m.calif||''),corr:v(m.corr),fuertes:v(m.fuertes),nota:String(m.nota||'')}));
 }
 function abrirDatos(d){
   const lista=limpiar(Array.isArray(d)?d:d.materias);
@@ -177,6 +177,12 @@ function pintar(){
         info.electivas.forEach(n=>s.append(new Option(n)));
         s.value=m.elegida; s.onchange=()=>{m.elegida=s.value;guardar()};
         const r=el('div','','row'); r.append(s); caja.append(r);
+      }
+      if(m.estado==='aprobada'){
+        const et=el('label','Nota: '), x=el('input');
+        x.inputMode='decimal'; x.maxLength=10; x.value=m.calif||''; x.style.cssText='display:inline-block;width:6em';
+        x.oninput=()=>{m.calif=x.value;guardar()};
+        et.append(x); caja.append(et);
       }
       const fila=el('div','','row');
       [['pendiente','Pendiente'],['regular','Regular'],['aprobada','Aprobada']].forEach(([v,t])=>{
